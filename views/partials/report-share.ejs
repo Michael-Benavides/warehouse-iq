@@ -1,0 +1,131 @@
+<%
+
+  const queryString = typeof qs === 'function' ? qs(filters || {}) : '';
+
+  const basePath = typeof reportBasePath !== 'undefined' ? reportBasePath : '';
+
+  const shareTitle = typeof reportTitle !== 'undefined' ? reportTitle : 'Reporte';
+
+  const shareReturn = typeof returnPath !== 'undefined' && returnPath ? returnPath : basePath;
+
+  const origin = typeof systemUrl !== 'undefined' ? systemUrl : '';
+
+  const pdfUrl = origin + basePath + '.pdf' + (queryString ? '?' + queryString : '');
+
+  const xlsxUrl = origin + basePath + '.xlsx' + (queryString ? '?' + queryString : '');
+
+  const pageUrl = origin + shareReturn;
+
+%>
+
+
+
+<div class="card glass narrow-form report-share-panel" data-report-share
+
+     data-pdf-url="<%= pdfUrl %>"
+
+     data-xlsx-url="<%= xlsxUrl %>"
+
+     data-page-url="<%= pageUrl %>"
+
+     data-report-title="<%= shareTitle %>">
+
+  <h3><i class="fa-solid fa-paper-plane"></i> Enviar o compartir</h3>
+
+
+
+  <% if (typeof mailStatus !== 'undefined' && mailStatus) { %>
+    <% if (mailStatus === 'ok') { %>
+      <div class="alert alert-success">Reporte enviado al correo indicado. Revise la bandeja de entrada (y spam).</div>
+    <% } else if (mailStatus === 'no-config') { %>
+      <div class="alert alert-danger">
+        <% if (user && user.rol === 'administrador') { %>
+          Configure su Gmail en <a href="/settings">Configuración</a> (contraseña de aplicación de Google).
+        <% } else { %>
+          El administrador debe configurar el correo de envío en Configuración del sistema.
+        <% } %>
+        <% if (typeof mailDetail !== 'undefined' && mailDetail) { %><br /><span class="tiny"><%= mailDetail %></span><% } %>
+      </div>
+    <% } else if (mailStatus === 'auth') { %>
+      <div class="alert alert-danger">
+        <strong>Gmail rechazó la contraseña de aplicación.</strong>
+        El administrador debe crear una <strong>nueva</strong> en
+        <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Contraseñas de aplicaciones</a>
+        y guardarla en <a href="/settings">Configuración</a> (no use la contraseña normal de Gmail).
+        <% if (typeof mailDetail !== 'undefined' && mailDetail) { %><br /><span class="tiny"><%= mailDetail %></span><% } %>
+      </div>
+    <% } else if (mailStatus === 'error') { %>
+      <div class="alert alert-danger">
+        No se pudo enviar el correo.
+        <% if (typeof mailDetail !== 'undefined' && mailDetail) { %><br /><span class="tiny"><%= mailDetail %></span><% } %>
+      </div>
+    <% } else if (mailStatus === 'invalid') { %>
+      <div class="alert alert-danger">Datos inválidos. Verifique el correo y el formato.</div>
+    <% } %>
+  <% } %>
+
+
+
+  <form method="post" action="<%= typeof emailAction !== 'undefined' ? emailAction : '#' %>" class="stack">
+
+    <% if (typeof returnPath !== 'undefined' && returnPath) { %>
+
+      <input type="hidden" name="returnTo" value="<%= returnPath %>" />
+
+    <% } %>
+
+    <% Object.entries(filters || {}).forEach(([k, v]) => { if (v != null && v !== '') { %>
+
+      <input type="hidden" name="<%= k %>" value="<%= v %>" />
+
+    <% }}) %>
+
+    <p class="tiny muted">Solo escriba el correo de quien debe recibir el PDF/Excel (usted o cualquier persona).</p>
+    <label>Correo del destinatario
+      <input type="email" name="to" required placeholder="ejemplo@gmail.com" />
+    </label>
+    <label>Formato adjunto
+
+      <select name="format">
+
+        <option value="pdf">PDF</option>
+
+        <option value="xlsx">Excel (.xlsx)</option>
+
+        <option value="both">PDF y Excel</option>
+
+      </select>
+
+    </label>
+
+    <label>Mensaje (opcional)
+
+      <textarea name="message" rows="2" placeholder="Hola, adjunto el reporte solicitado..."></textarea>
+
+    </label>
+
+    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-envelope"></i> Enviar por correo</button>
+
+  </form>
+
+
+
+  <p class="muted share-hint">También puede compartir el enlace de descarga:</p>
+
+  <div class="share-actions row wrap gap">
+
+    <button type="button" class="btn btn-secondary btn-sm" data-share="native"><i class="fa-solid fa-share-nodes"></i> Compartir</button>
+
+    <button type="button" class="btn btn-secondary btn-sm" data-share="whatsapp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+
+    <button type="button" class="btn btn-secondary btn-sm" data-share="copy-pdf"><i class="fa-solid fa-link"></i> Copiar enlace PDF</button>
+
+    <button type="button" class="btn btn-secondary btn-sm" data-share="copy-page"><i class="fa-solid fa-copy"></i> Copiar enlace página</button>
+
+  </div>
+
+  <p class="tiny muted share-feedback" hidden></p>
+
+</div>
+
+

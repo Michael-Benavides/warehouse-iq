@@ -1,0 +1,36 @@
+<div class="page-head row"><div><h1 class="page-title">Ubicaciones</h1></div></div>
+<div class="card glass narrow-form">
+  <h3>Nueva ubicación</h3>
+  <form method="post" action="/locations" class="stack">
+    <div class="form-grid">
+      <label>Nombre <input name="nombre" required placeholder="Ej. Pasillo A-1" /></label>
+      <label>Zona <input name="zona" placeholder="Ej. Zona fría" /></label>
+    </div>
+    <label>Descripción <textarea name="descripcion" placeholder="Detalle opcional"></textarea></label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Guardar ubicación</button>
+    </div>
+  </form>
+</div>
+<div class="card glass table-card">
+  <table class="data-table">
+    <thead><tr><th>Nombre</th><th>Zona</th><th>Productos</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      <% rows.forEach(u => { %>
+        <tr>
+          <td><%= u.nombre %></td>
+          <td><%= u.zona||'—' %></td>
+          <td><%= u.productos_count %></td>
+          <td><span class="badge <%= u.activo?'ok':'danger' %>"><%= u.activo?'Activo':'Inactivo' %></span></td>
+          <td><a class="btn btn-secondary btn-sm" href="/locations/<%= u.id %>/edit">Editar</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <div class="pager">
+    <% const pages = Math.max(1, Math.ceil(total/limit)); %>
+    <span>Página <%= page %> / <%= pages %></span>
+    <% if (page>1) { %><a class="btn btn-secondary" href="?page=<%= page-1 %>">Ant</a><% } %>
+    <% if (page<pages) { %><a class="btn btn-secondary" href="?page=<%= page+1 %>">Sig</a><% } %>
+  </div>
+</div>

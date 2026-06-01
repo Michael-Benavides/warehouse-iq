@@ -1,0 +1,88 @@
+<% const cfg = typeof map !== 'undefined' ? map : {}; %>
+<% const err = typeof errors !== 'undefined' && errors ? errors : null; %>
+<% const saved = typeof mailSaved !== 'undefined' && mailSaved; %>
+<% const userOk = typeof mailUserSaved !== 'undefined' && mailUserSaved; %>
+<% const passOk = typeof mailPassSaved !== 'undefined' && mailPassSaved; %>
+<% const hasCreds = typeof mailHasCredentials !== 'undefined' && mailHasCredentials; %>
+<% const smtpOk = typeof mailSmtpOk !== 'undefined' && mailSmtpOk; %>
+<% const ready = typeof mailConfigured !== 'undefined' && mailConfigured; %>
+<% const warn = typeof mailWarn !== 'undefined' && mailWarn; %>
+<% const authFail = typeof mailAuthFail !== 'undefined' && mailAuthFail; %>
+<div class="page-head"><h1 class="page-title">Configuración del sistema</h1></div>
+
+<div class="card glass narrow-form">
+  <% if (err) { %>
+    <div class="alert alert-danger">
+      Revise los campos marcados.
+      <% if (err.default_stock_min) { %><div class="field-error"><%= err.default_stock_min.msg %></div><% } %>
+      <% if (err.system_name) { %><div class="field-error"><%= err.system_name.msg %></div><% } %>
+    </div>
+  <% } %>
+  <% if (saved) { %><div class="alert alert-success">Gmail verificado: puede enviar reportes por correo.</div><% } %>
+  <% if (authFail) { %>
+    <div class="alert alert-danger">
+      <strong>Gmail rechazó la contraseña.</strong> Los datos se guardaron, pero Google no acepta esa contraseña de aplicación.
+      Cree una <strong>nueva</strong> en
+      <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google → Contraseñas de aplicaciones</a>,
+      péguela abajo (16 letras, sin espacios) y pulse <strong>Guardar todo</strong>.
+    </div>
+  <% } %>
+  <% if (warn) { %>
+    <div class="alert alert-danger">
+      No se pudo conectar con Gmail. Revise internet y la contraseña de aplicación.
+    </div>
+  <% } %>
+
+  <form method="post" action="/settings" class="stack">
+
+    <h3><i class="fa-solid fa-envelope"></i> Correo para enviar reportes</h3>
+    <p class="muted">Configure su Gmail <strong>una vez</strong>. Al guardar, el sistema prueba la conexión con Google.</p>
+
+    <div class="mail-status-row" aria-live="polite">
+      <span class="status-pill <%= userOk ? 'status-ok' : 'status-bad' %>">Correo: <%= userOk ? 'guardado' : 'falta' %></span>
+      <span class="status-pill <%= passOk ? 'status-ok' : 'status-bad' %>">Contraseña: <%= passOk ? 'guardada' : 'falta' %></span>
+      <span class="status-pill <%= smtpOk ? 'status-ok' : (hasCreds ? 'status-warn' : 'status-bad') %>">
+        Gmail: <%= smtpOk ? 'conectado' : (hasCreds ? 'rechazado' : 'sin probar') %>
+      </span>
+    </div>
+
+    <% if (ready) { %>
+      <div class="alert alert-success">Listo: Gmail aceptó la conexión. Puede enviar reportes.</div>
+    <% } else if (hasCreds && !smtpOk) { %>
+      <div class="alert alert-danger">
+        Hay correo y contraseña guardados, pero <strong>Google las rechaza</strong>.
+        Debe generar una contraseña de aplicación nueva (no la contraseña normal de Gmail).
+      </div>
+    <% } else { %>
+      <div class="alert alert-danger">
+        Complete Gmail y contraseña de aplicación abajo, luego pulse <strong>Guardar todo</strong>.
+      </div>
+    <% } %>
+
+    <label>Su Gmail (cuenta que envía)
+      <input name="mail_user" type="email" required placeholder="su@gmail.com" value="<%= cfg.mail_user||'' %>" />
+      <% if (err && err.mail_user) { %><span class="field-error"><%= err.mail_user.msg %></span><% } %>
+    </label>
+    <label>Contraseña de aplicación Gmail
+      <input name="mail_pass" type="password" placeholder="abcd efgh ijkl mnop (pegar las 16 letras)" autocomplete="new-password" <%= passOk && !authFail ? '' : 'required' %> />
+      <span class="tiny muted">
+        Cree una en <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a>.
+        Puede pegarla con o sin espacios.
+      </span>
+      <% if (err && err.mail_pass) { %><span class="field-error"><%= err.mail_pass.msg %></span><% } %>
+    </label>
+    <div class="form-grid">
+      <label>Servidor SMTP <input name="mail_host" value="<%= cfg.mail_host||'smtp.gmail.com' %>" readonly /></label>
+      <label>Puerto <input name="mail_port" type="number" value="<%= cfg.mail_port||587 %>" readonly /></label>
+    </div>
+
+    <h3>Ajustes generales</h3>
+    <label>Nombre del sistema <input name="system_name" required value="<%= cfg.system_name||'' %>" /></label>
+    <label>Formato de fecha <input name="date_format" required value="<%= cfg.date_format||'DD/MM/YYYY' %>" /></label>
+    <label>Moneda <input name="currency" required value="<%= cfg.currency||'PEN' %>" /></label>
+    <label>Unidades sugeridas <input name="default_units" required value="<%= cfg.default_units||'' %>" /></label>
+    <label>Stock mínimo por defecto <input name="default_stock_min" type="number" min="0" required value="<%= cfg.default_stock_min||5 %>" /></label>
+
+    <button class="btn btn-primary" type="submit">Guardar todo</button>
+  </form>
+</div>

@@ -1,0 +1,61 @@
+<div class="page-head row">
+  <div><h1 class="page-title">Movimientos</h1></div>
+  <div class="row gap">
+    <a class="btn btn-secondary" href="/reports/movements.pdf?<%= qs(filters) %>"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+    <a class="btn btn-secondary" href="/reports/movements.xlsx?<%= qs(filters) %>"><i class="fa-solid fa-file-excel"></i> Excel</a>
+  </div>
+</div>
+
+<%- include('../partials/report-share', {
+  reportBasePath: '/reports/movements',
+  emailAction: '/reports/movements/email',
+  returnPath: '',
+  filters: filters,
+  reportTitle: 'Reporte de movimientos',
+  mailStatus: typeof mailStatus !== 'undefined' ? mailStatus : null,
+  mailDetail: typeof mailDetail !== 'undefined' ? mailDetail : null
+}) %>
+
+<div class="card glass filters">
+  <h3>Filtros</h3>
+  <form method="get" class="stack">
+    <div class="form-grid">
+      <label>Producto
+        <select name="producto_id">
+          <option value="">Todos</option>
+          <% productos.forEach(p => { %>
+            <option value="<%= p.id %>" <%= String(filters.producto_id||'')===String(p.id)?'selected':'' %>><%= p.codigo %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Tipo
+        <select name="tipo_movimiento_id">
+          <option value="">Todos</option>
+          <% tipos.forEach(t => { %>
+            <option value="<%= t.id %>" <%= String(filters.tipo_movimiento_id||'')===String(t.id)?'selected':'' %>><%= t.nombre %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Desde <input type="date" name="desde" value="<%= filters.desde||'' %>" /></label>
+      <label>Hasta <input type="date" name="hasta" value="<%= filters.hasta||'' %>" /></label>
+    </div>
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+  </form>
+</div>
+<div class="card glass table-card">
+  <table class="data-table">
+    <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cant</th><th>Usuario</th></tr></thead>
+    <tbody>
+      <% rows.forEach(m => { %>
+        <tr>
+          <td><%= m.fecha %></td>
+          <td><%= m.producto_codigo %> <%= m.producto_nombre %></td>
+          <td><%= m.tipo_nombre %></td>
+          <td><%= m.cantidad %></td>
+          <td><%= m.usuario_nombre %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script src="/js/report-share.js"></script>

@@ -1,0 +1,31 @@
+<div class="page-head"><h1 class="page-title">Traslado de ubicación</h1></div>
+<div class="card glass narrow-form">
+  <% const err = errors || {}; %>
+  <form method="post" action="/movements/transfer" class="stack">
+    <label>Producto
+      <select name="producto_id" required>
+        <% productos.forEach(p => { %>
+          <option value="<%= p.id %>"><%= p.codigo %> — <%= p.nombre %> (<%= p.ubicacion_nombre||'sin ubicación' %>)</option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Ubicación origen (debe coincidir con la del producto)
+      <select name="ubicacion_origen_id" required>
+        <% ubicaciones.forEach(u => { %>
+          <option value="<%= u.id %>"><%= u.nombre %> — <%= u.zona||'' %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Ubicación destino
+      <select name="ubicacion_destino_id" required>
+        <% ubicaciones.forEach(u => { %>
+          <option value="<%= u.id %>"><%= u.nombre %> — <%= u.zona||'' %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Fecha <input name="fecha" type="date" /></label>
+    <label>Observaciones <textarea name="observaciones"></textarea></label>
+    <% if (err.general) { %><div class="alert alert-danger"><%= err.general.msg %></div><% } %>
+    <button class="btn btn-primary" type="submit">Trasladar stock completo</button>
+  </form>
+</div>

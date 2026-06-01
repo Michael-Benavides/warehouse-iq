@@ -1,0 +1,12 @@
+<div class="page-head row">
+  <div><h1 class="page-title">Historial — <%= p.nombre %></h1><p class="muted"><%= p.codigo %></p></div>
+  <a class="btn btn-secondary" href="/products">Volver</a>
+</div>
+<div class="timeline">
+  <% rows.forEach(m => { %>
+    <div class="timeline-item glass">
+      <div class="tl-date"><%= m.fecha %> · <%= m.tipo_nombre %></div>
+      <div class="tl-body">Cantidad: <%= m.cantidad %> · Lote: <%= m.numero_lote||'—' %></div>
+    </div>
+  <% }) %>
+</div>

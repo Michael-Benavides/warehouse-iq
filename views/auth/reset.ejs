@@ -1,0 +1,16 @@
+<div class="login-card glass-card narrow">
+  <h1>Nueva contraseña</h1>
+  <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+  <form method="post" action="/auth/reset/<%= token %>" class="login-form">
+    <input type="hidden" name="token" value="<%= token %>" />
+    <label class="field">
+      <span>Nueva contraseña</span>
+      <input type="password" name="password" required minlength="8" class="input-gradient" />
+    </label>
+    <label class="field">
+      <span>Confirmar</span>
+      <input type="password" name="password2" required minlength="8" class="input-gradient" />
+    </label>
+    <button type="submit" class="btn btn-gradient btn-block ripple">Guardar</button>
+  </form>
+</div>

@@ -1,0 +1,52 @@
+<div class="page-head"><h1 class="page-title">Movimientos</h1></div>
+<div class="card glass filters">
+  <h3>Filtros</h3>
+  <form method="get" class="stack">
+    <div class="form-grid">
+      <label>Producto
+        <select name="producto_id">
+          <option value="">Todos</option>
+          <% productos.forEach(p => { %>
+            <option value="<%= p.id %>" <%= String(filters.producto_id||'')===String(p.id)?'selected':'' %>><%= p.codigo %> — <%= p.nombre %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Tipo
+        <select name="tipo_movimiento_id">
+          <option value="">Todos</option>
+          <% tipos.forEach(t => { %>
+            <option value="<%= t.id %>" <%= String(filters.tipo_movimiento_id||'')===String(t.id)?'selected':'' %>><%= t.nombre %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label>Desde <input type="date" name="desde" value="<%= filters.desde||'' %>" /></label>
+      <label>Hasta <input type="date" name="hasta" value="<%= filters.hasta||'' %>" /></label>
+    </div>
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+  </form>
+</div>
+<div class="card glass table-card">
+  <table class="data-table">
+    <thead>
+      <tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cant.</th><th>Stock →</th><th>Usuario</th></tr>
+    </thead>
+    <tbody>
+      <% rows.forEach(m => { %>
+        <tr>
+          <td><%= m.fecha %></td>
+          <td><%= m.producto_codigo %> <%= m.producto_nombre %></td>
+          <td><span class="badge <%= m.tipo_flujo==='entrada'?'ok':'warn' %>"><%= m.tipo_nombre %></span></td>
+          <td><%= m.cantidad %></td>
+          <td><%= m.stock_anterior %> → <%= m.stock_nuevo %></td>
+          <td><%= m.usuario_nombre %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <div class="pager">
+    <% const pages = Math.max(1, Math.ceil(total/limit)); %>
+    <span>Página <%= page %> / <%= pages %></span>
+    <% if (page>1) { %><a class="btn btn-secondary" href="?<%= new URLSearchParams({...filters, page: page-1, limit}).toString() %>">Ant</a><% } %>
+    <% if (page<pages) { %><a class="btn btn-secondary" href="?<%= new URLSearchParams({...filters, page: page+1, limit}).toString() %>">Sig</a><% } %>
+  </div>
+</div>

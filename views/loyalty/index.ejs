@@ -1,0 +1,32 @@
+<div class="page-head row">
+  <div><h1 class="page-title">Fidelización</h1></div>
+  <a class="btn btn-secondary" href="/loyalty/report">Reporte clientes</a>
+</div>
+<div class="card glass">
+  <h3>Reglas activas</h3>
+  <ul class="muted">
+    <% rules.forEach(r => { %>
+      <li><%= r.nombre %>: <%= r.puntos_por_unidad %> pts/unidad · niveles <%= r.nivel_minimo %>–<%= r.nivel_maximo %></li>
+    <% }) %>
+  </ul>
+</div>
+<div class="card glass narrow-form">
+  <h3>Canjear puntos</h3>
+  <% const err = errors || {}; %>
+  <form method="post" action="/loyalty/redeem" class="stack">
+    <label>Cliente
+      <select name="cliente_id" required>
+        <% if (!clientes.length) { %>
+          <option value="" disabled selected>No hay clientes registrados</option>
+        <% } %>
+        <% clientes.forEach(c => { %>
+          <option value="<%= c.id %>" <%= String(form.cliente_id||'')===String(c.id)?'selected':'' %>><%= c.nombre %> (<%= c.puntos_fidelizacion %> pts)</option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Puntos a canjear <input name="puntos_canjeados" type="number" min="1" required /></label>
+    <label>Recompensa <input name="recompensa" required placeholder="Descripción" /></label>
+    <% if (err.general) { %><div class="alert alert-danger"><%= err.general.msg %></div><% } %>
+    <button class="btn btn-primary" type="submit" <%= clientes.length ? '' : 'disabled' %>>Registrar canje</button>
+  </form>
+</div>

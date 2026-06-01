@@ -1,0 +1,42 @@
+<div class="page-head row">
+  <div><h1 class="page-title">Usuarios</h1></div>
+</div>
+<div class="card glass narrow-form">
+  <h3>Nuevo usuario</h3>
+  <form method="post" action="/users" class="stack">
+    <label>Nombre <input name="nombre" required value="<%= form.nombre||'' %>" /></label>
+    <label>Email <input name="email" type="email" required value="<%= form.email||'' %>" /></label>
+    <label>Contraseña <input name="password" type="password" required minlength="8" /></label>
+    <label>Rol
+      <select name="rol_id" required>
+        <% roles.forEach(r => { %>
+          <option value="<%= r.id %>"><%= r.nombre %></option>
+        <% }) %>
+      </select>
+    </label>
+    <% if (formErrors && formErrors.email) { %><div class="alert alert-danger"><%= formErrors.email.msg %></div><% } %>
+    <button class="btn btn-primary" type="submit">Crear usuario</button>
+  </form>
+</div>
+<div class="card glass table-card">
+  <table class="data-table">
+    <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      <% rows.forEach(u => { %>
+        <tr>
+          <td><%= u.nombre %></td>
+          <td><%= u.email %></td>
+          <td><span class="badge ok"><%= u.rol_nombre %></span></td>
+          <td><span class="badge <%= u.activo?'ok':'danger' %>"><%= u.activo?'Activo':'Inactivo' %></span></td>
+          <td><a class="btn btn-secondary btn-sm" href="/users/<%= u.id %>/edit">Editar</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <div class="pager">
+    <% const pages = Math.max(1, Math.ceil(total/limit)); %>
+    <span>Página <%= page %> / <%= pages %></span>
+    <% if (page>1) { %><a class="btn btn-secondary" href="?page=<%= page-1 %>">Ant</a><% } %>
+    <% if (page<pages) { %><a class="btn btn-secondary" href="?page=<%= page+1 %>">Sig</a><% } %>
+  </div>
+</div>

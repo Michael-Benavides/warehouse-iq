@@ -1,0 +1,44 @@
+:root{}
+
+.ripple{position:relative;overflow:hidden}
+.ripple:after{
+  content:"";
+  position:absolute;
+  width:10px;height:10px;border-radius:999px;
+  left:var(--rx,50%); top:var(--ry,50%);
+  background:rgba(241,245,249,.35);
+  transform:translate(-50%,-50%) scale(0);
+  opacity:0;
+}
+.ripple.rippling:after{
+  animation:rip .55s ease;
+}
+@keyframes rip{
+  0%{transform:translate(-50%,-50%) scale(.2);opacity:.6}
+  100%{transform:translate(-50%,-50%) scale(16);opacity:0}
+}
+
+.skeleton{
+  position:relative;
+  overflow:hidden;
+  background:rgba(241,245,249,.06);
+  border:1px solid rgba(241,245,249,.08);
+  border-radius:14px;
+}
+.skeleton:before{
+  content:"";
+  position:absolute; inset:0;
+  background: linear-gradient(90deg, transparent, rgba(241,245,249,.08), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.2s ease infinite;
+}
+@keyframes shimmer{to{transform: translateX(100%)}}
+
+.spinner{
+  width:22px;height:22px;border-radius:50%;
+  border:3px solid rgba(241,245,249,.10);
+  border-top-color: rgba(168,85,247,.95);
+  border-right-color: rgba(236,72,153,.75);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}

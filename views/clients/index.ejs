@@ -1,0 +1,57 @@
+<div class="page-head row">
+  <div><h1 class="page-title">Clientes</h1></div>
+</div>
+<div class="card glass narrow-form">
+  <h3>Nuevo cliente</h3>
+  <form method="post" action="/clients" class="stack">
+    <div class="form-grid">
+      <label>Nombre <input name="nombre" required placeholder="Nombre completo" /></label>
+      <label>Identificación <input name="identificacion" placeholder="DNI / RUC" /></label>
+      <label>Email <input name="email" type="email" placeholder="correo@ejemplo.com" /></label>
+      <label>Teléfono <input name="telefono" placeholder="Opcional" /></label>
+    </div>
+    <label>Dirección <input name="direccion" placeholder="Opcional" /></label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Guardar cliente</button>
+    </div>
+  </form>
+</div>
+<div class="card glass filters">
+  <h3>Filtros</h3>
+  <form method="get" class="stack">
+    <div class="form-grid">
+      <label>Buscar <input name="q" placeholder="Nombre o identificación..." value="<%= filters.q||'' %>" /></label>
+      <label>Nivel fidelidad
+        <select name="nivel">
+          <option value="">Todos</option>
+          <% ['Bronce','Plata','Oro','Platino'].forEach(n => { %>
+            <option value="<%= n %>" <%= filters.nivel===n?'selected':'' %>><%= n %></option>
+          <% }) %>
+        </select>
+      </label>
+    </div>
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+  </form>
+</div>
+<div class="card glass table-card">
+  <table class="data-table">
+    <thead><tr><th>Nombre</th><th>ID</th><th>Nivel</th><th>Puntos</th><th></th></tr></thead>
+    <tbody>
+      <% rows.forEach(c => { %>
+        <tr>
+          <td><%= c.nombre %></td>
+          <td><%= c.identificacion||'—' %></td>
+          <td><span class="badge ok"><%= c.nivel_fidelidad %></span></td>
+          <td><%= c.puntos_fidelizacion %></td>
+          <td><a class="btn btn-secondary btn-sm" href="/clients/<%= c.id %>">Ver / editar</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <div class="pager">
+    <% const pages = Math.max(1, Math.ceil(total/limit)); %>
+    <span>Página <%= page %> / <%= pages %></span>
+    <% if (page>1) { %><a class="btn btn-secondary" href="?page=<%= page-1 %>">Ant</a><% } %>
+    <% if (page<pages) { %><a class="btn btn-secondary" href="?page=<%= page+1 %>">Sig</a><% } %>
+  </div>
+</div>

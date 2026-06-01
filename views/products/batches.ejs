@@ -1,0 +1,25 @@
+<div class="page-head row">
+  <div>
+    <h1 class="page-title">Lotes — <%= p.nombre %></h1>
+    <p class="muted"><%= p.codigo %></p>
+  </div>
+  <a class="btn btn-secondary" href="/products">Volver</a>
+</div>
+<div class="card glass">
+  <table class="data-table">
+    <thead>
+      <tr><th>Lote</th><th>Ingreso</th><th>Vence</th><th>Cantidad</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+      <% lotes.forEach(l => { %>
+        <tr>
+          <td><%= l.numero_lote %></td>
+          <td><%= l.fecha_ingreso %></td>
+          <td><%= l.fecha_vencimiento || '—' %></td>
+          <td><%= l.cantidad %></td>
+          <td><span class="badge badge-<%= l.estado_vencimiento==='vencido'?'danger':(l.estado_vencimiento==='proximo'?'warn':'ok') %>"><%= l.estado_vencimiento %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

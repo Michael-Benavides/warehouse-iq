@@ -1,0 +1,24 @@
+<div class="page-head"><h1 class="page-title">Mi perfil</h1></div>
+<div class="grid two">
+  <div class="card glass narrow-form">
+    <h3><%= u.nombre %></h3>
+    <p class="muted"><%= u.email %></p>
+    <p><span class="badge ok"><%= u.rol_nombre %></span></p>
+    <% if (u.avatar) { %><img src="<%= u.avatar %>" alt="" class="avatar-lg" /><% } %>
+    <form method="post" action="/profile/avatar" enctype="multipart/form-data" class="stack">
+      <label>Foto <input type="file" name="avatar" accept="image/*" /></label>
+      <button class="btn btn-secondary" type="submit">Subir avatar</button>
+    </form>
+  </div>
+  <div class="card glass narrow-form">
+    <h3>Cambiar contraseña</h3>
+    <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+    <% if (ok) { %><div class="alert alert-success">Contraseña actualizada</div><% } %>
+    <form method="post" action="/profile/password" class="stack">
+      <label>Actual <input type="password" name="current_password" required autocomplete="current-password" /></label>
+      <label>Nueva <input type="password" name="password" required minlength="8" autocomplete="new-password" /></label>
+      <label>Confirmar <input type="password" name="password2" required minlength="8" autocomplete="new-password" /></label>
+      <button class="btn btn-primary" type="submit">Actualizar</button>
+    </form>
+  </div>
+</div>

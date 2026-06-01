@@ -1,0 +1,72 @@
+<div class="page-head">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="muted">Resumen operativo de tu bodega</p>
+</div>
+
+<div class="grid metrics metrics-wide">
+  <a href="/products" class="card glass metric-card metric-link">
+    <div class="metric-label"><i class="fa-solid fa-boxes-stacked"></i> Productos activos</div>
+    <div class="metric-value" data-count="<%= metrics.productos %>">0</div>
+  </a>
+  <a href="/clients" class="card glass metric-card metric-link">
+    <div class="metric-label"><i class="fa-solid fa-user-group"></i> Clientes</div>
+    <div class="metric-value" data-count="<%= metrics.clientes %>">0</div>
+  </a>
+  <a href="/suppliers" class="card glass metric-card metric-link">
+    <div class="metric-label"><i class="fa-solid fa-truck-field"></i> Proveedores</div>
+    <div class="metric-value" data-count="<%= metrics.proveedores %>">0</div>
+  </a>
+  <a href="/locations" class="card glass metric-card metric-link">
+    <div class="metric-label"><i class="fa-solid fa-location-dot"></i> Ubicaciones</div>
+    <div class="metric-value" data-count="<%= metrics.ubicaciones %>">0</div>
+  </a>
+  <div class="card glass metric-card warn">
+    <div class="metric-label"><i class="fa-solid fa-triangle-exclamation"></i> Stock bajo</div>
+    <div class="metric-value" data-count="<%= metrics.stock_bajo %>">0</div>
+  </div>
+  <a href="/movements" class="card glass metric-card metric-link">
+    <div class="metric-label"><i class="fa-solid fa-right-left"></i> Movimientos hoy</div>
+    <div class="metric-value" data-count="<%= metrics.movimientos_hoy %>">0</div>
+  </a>
+  <div class="card glass metric-card">
+    <div class="metric-label"><i class="fa-solid fa-coins"></i> Valor inventario (compra)</div>
+    <div class="metric-value"><span data-count="<%= Math.round(Number(metrics.valor_inventario || 0)) %>">0</span></div>
+  </div>
+  <a href="/dashboard" class="card glass metric-card metric-link subtle-metric" title="Productos desactivados">
+    <div class="metric-label"><i class="fa-solid fa-box-open"></i> Productos inactivos</div>
+    <div class="metric-value" data-count="<%= metrics.productos_inactivos %>">0</div>
+  </a>
+</div>
+
+<div class="card glass dashboard-quick">
+  <h3>Accesos rápidos</h3>
+  <div class="row wrap gap">
+    <a href="/products" class="btn btn-secondary btn-sm"><i class="fa-solid fa-boxes-stacked"></i> Productos</a>
+    <a href="/movements/entry" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-down"></i> Entrada</a>
+    <a href="/movements/exit" class="btn btn-secondary btn-sm"><i class="fa-solid fa-arrow-up"></i> Salida</a>
+    <a href="/clients" class="btn btn-secondary btn-sm"><i class="fa-solid fa-user-group"></i> Clientes</a>
+    <a href="/suppliers" class="btn btn-secondary btn-sm"><i class="fa-solid fa-truck-field"></i> Proveedores</a>
+    <a href="/locations" class="btn btn-secondary btn-sm"><i class="fa-solid fa-location-dot"></i> Ubicaciones</a>
+    <a href="/reports" class="btn btn-secondary btn-sm"><i class="fa-solid fa-file-lines"></i> Reportes</a>
+    <a href="/loyalty" class="btn btn-secondary btn-sm"><i class="fa-solid fa-gift"></i> Fidelización</a>
+  </div>
+</div>
+
+<div class="grid charts">
+  <div class="card glass chart-card">
+    <h3>Stock por categoría</h3>
+    <canvas id="chartDonut" height="220"></canvas>
+    <p id="chartDonutEmpty" class="muted pad" hidden>Sin datos de categorías todavía.</p>
+  </div>
+  <div class="card glass chart-card wide">
+    <h3>Movimientos últimos 7 días</h3>
+    <canvas id="chartBar" height="220"></canvas>
+  </div>
+  <div class="card glass chart-card">
+    <h3>Top productos movidos</h3>
+    <canvas id="chartHBar" height="220"></canvas>
+    <p id="chartHBarEmpty" class="muted pad" hidden>Sin movimientos registrados aún.</p>
+  </div>
+</div>
+
+<script src="/js/dashboard.js"></script>

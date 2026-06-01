@@ -1,0 +1,16 @@
+<div class="login-card glass-card narrow">
+  <h1>Recuperar acceso</h1>
+  <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+  <% if (sent) { %>
+    <p class="muted">Si el correo existe en el sistema, recibirás un enlace para restablecer tu contraseña.</p>
+  <% } else { %>
+    <form method="post" action="/auth/recover" class="login-form">
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="email" required class="input-gradient" />
+      </label>
+      <button type="submit" class="btn btn-gradient btn-block ripple">Enviar enlace</button>
+    </form>
+  <% } %>
+  <a class="recover-link" href="/auth/login">Volver al login</a>
+</div>

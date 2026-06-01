@@ -1,0 +1,22 @@
+<div class="login-card glass-card">
+  <div class="login-logo-wrap">
+    <img src="/img/logo.svg" alt="WarehouseIQ" class="login-logo pulse-glow" />
+  </div>
+  <h1 class="login-brand">WarehouseIQ</h1>
+  <p class="typewriter" data-text="Gestión Inteligente de Inventarios"></p>
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+  <form method="post" action="/auth/login" class="login-form" id="loginForm" novalidate>
+    <label class="field">
+      <span>Email</span>
+      <input type="email" name="email" required class="input-gradient" autocomplete="username" />
+    </label>
+    <label class="field">
+      <span>Contraseña</span>
+      <input type="password" name="password" required minlength="6" class="input-gradient" autocomplete="current-password" />
+    </label>
+    <button type="submit" class="btn btn-gradient btn-block ripple" data-ripple>Entrar</button>
+  </form>
+  <a class="recover-link" href="/auth/recover">¿Olvidaste tu contraseña?</a>
+</div>

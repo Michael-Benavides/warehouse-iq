@@ -1,0 +1,27 @@
+<svg width="160" height="160" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g1" x1="20" y1="20" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6C3DE3"/>
+      <stop offset="1" stop-color="#A855F7"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="120" y1="20" x2="150" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="16" y="22" width="128" height="116" rx="22" fill="url(#g1)" opacity="0.08"/>
+  <path d="M32 70L80 46L128 70V124C128 131.732 121.732 138 114 138H46C38.268 138 32 131.732 32 124V70Z" fill="url(#g1)" filter="url(#glow)"/>
+  <path d="M48 72V118H72V88H88V118H112V72L80 56L48 72Z" fill="#0F0F1A" opacity="0.9"/>
+  <path d="M48 72L80 56L112 72" stroke="#F1F5F9" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+  <path d="M62 102H72" stroke="#F1F5F9" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+  <path d="M48 88H64" stroke="#F1F5F9" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/>
+  <path d="M96 88H112" stroke="#F1F5F9" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/>
+  <path d="M138 34L143 44L153 49L143 54L138 64L133 54L123 49L133 44L138 34Z" fill="url(#g2)" filter="url(#glow)"/>
+</svg>

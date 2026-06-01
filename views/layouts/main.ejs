@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title + ' — ' : '' %><%= systemName %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+</head>
+<body class="app-body">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/img/logo.svg" alt="logo" class="sidebar-logo" />
+        <div>
+          <div class="brand-title"><%= systemName %></div>
+          <div class="brand-sub">Inventarios</div>
+        </div>
+      </div>
+      <% const isAdmin = user && user.rol === 'administrador'; %>
+      <% const p = currentPath || ''; %>
+      <% function active(prefix, exact) {
+        if (exact) return p === prefix ? 'active' : '';
+        return p === prefix || p.startsWith(prefix + '/') ? 'active' : '';
+      } %>
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-link <%= active('/dashboard', true) %>"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a>
+        <a href="/products" class="nav-link <%= active('/products') %>"><i class="fa-solid fa-boxes-stacked"></i><span>Productos</span></a>
+        <a href="/movements" class="nav-link <%= p === '/movements' ? 'active' : '' %>"><i class="fa-solid fa-right-left"></i><span>Movimientos</span></a>
+        <a href="/movements/entry" class="nav-link <%= active('/movements/entry', true) %>"><i class="fa-solid fa-arrow-down"></i><span>Entrada</span></a>
+        <a href="/movements/exit" class="nav-link <%= active('/movements/exit', true) %>"><i class="fa-solid fa-arrow-up"></i><span>Salida</span></a>
+        <a href="/movements/transfer" class="nav-link <%= active('/movements/transfer', true) %>"><i class="fa-solid fa-warehouse"></i><span>Traslados</span></a>
+        <a href="/suppliers" class="nav-link <%= active('/suppliers') %>"><i class="fa-solid fa-truck-field"></i><span>Proveedores</span></a>
+        <a href="/clients" class="nav-link <%= active('/clients') %>"><i class="fa-solid fa-user-group"></i><span>Clientes</span></a>
+        <a href="/locations" class="nav-link <%= active('/locations') %>"><i class="fa-solid fa-location-dot"></i><span>Ubicaciones</span></a>
+        <a href="/reports" class="nav-link <%= active('/reports') %>"><i class="fa-solid fa-file-lines"></i><span>Reportes</span></a>
+        <a href="/loyalty" class="nav-link <%= active('/loyalty') %>"><i class="fa-solid fa-gift"></i><span>Fidelización</span></a>
+        <% if (isAdmin) { %>
+          <a href="/users" class="nav-link <%= active('/users') %>"><i class="fa-solid fa-users-gear"></i><span>Usuarios</span></a>
+          <a href="/settings" class="nav-link <%= active('/settings', true) %>"><i class="fa-solid fa-sliders"></i><span>Configuración</span></a>
+          <a href="/audit" class="nav-link <%= active('/audit') %>"><i class="fa-solid fa-clipboard-list"></i><span>Auditoría</span></a>
+        <% } %>
+        <a href="/chatbot" class="nav-link <%= active('/chatbot') %>"><i class="fa-solid fa-robot"></i><span>IA</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="/profile" class="nav-link subtle"><i class="fa-solid fa-id-badge"></i><span>Mi perfil</span></a>
+        <a href="/auth/logout" class="nav-link subtle"><i class="fa-solid fa-right-from-bracket"></i><span>Salir</span></a>
+      </div>
+    </aside>
+    <div class="app-main">
+      <header class="top-header">
+        <div class="header-gradient"></div>
+        <div class="header-inner">
+          <div class="header-title"><%= typeof title !== 'undefined' ? title : '' %></div>
+          <div class="header-actions">
+            <div class="notif-wrap" id="notifWrap">
+              <button type="button" class="icon-btn" id="notifBtn" aria-label="Notificaciones">
+                <i class="fa-solid fa-bell"></i>
+                <% if (alertCount > 0) { %>
+                  <span class="badge-count"><%= alertCount %></span>
+                <% } %>
+              </button>
+              <div class="notif-dropdown glass" id="notifDropdown" hidden>
+                <div class="notif-head">Alertas de inventario</div>
+                <div id="notifList" class="notif-list"></div>
+              </div>
+            </div>
+            <div class="user-chip glass">
+              <div class="avatar"><% if (user && user.avatar) { %><img src="<%= user.avatar %>" alt="" /><% } else { %><i class="fa-solid fa-user"></i><% } %></div>
+              <div>
+                <div class="user-name"><%= user ? user.nombre : '' %></div>
+                <div class="user-role"><%= user ? user.rol : '' %></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="content-area">
+        <%- body %>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-root" class="toast-root"></div>
+  <button type="button" class="fab-ai" id="fabAi" aria-label="Abrir asistente">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+  </button>
+  <aside class="ai-panel" id="aiPanel" aria-hidden="true">
+    <div class="ai-panel-head glass">
+      <div><i class="fa-solid fa-robot"></i> Asistente IA</div>
+      <button type="button" class="icon-btn" id="aiClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="ai-panel-body" id="aiMessages"></div>
+    <form class="ai-panel-form" id="aiForm">
+      <input type="text" name="message" id="aiInput" placeholder="Pregunta sobre tu inventario..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+    </form>
+  </aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="/js/animations.js"></script>
+  <script src="/js/chatbot.js"></script>
+  <%- typeof script !== 'undefined' ? script : '' %>
+  <script>
+    (function () {
+      const btn = document.getElementById('notifBtn');
+      const dd = document.getElementById('notifDropdown');
+      const list = document.getElementById('notifList');
+      if (!btn || !dd) return;
+      async function load() {
+        try {
+          const r = await fetch('/dashboard/notifications');
+          const j = await r.json();
+          list.innerHTML = '';
+          if (!j.rows.length) {
+            list.innerHTML = '<div class="muted pad">Sin alertas pendientes</div>';
+            return;
+          }
+          j.rows.forEach((a) => {
+            const el = document.createElement('div');
+            el.className = 'notif-item';
+            el.innerHTML = `<div class="small">${a.producto_nombre}</div><div class="tiny muted">${a.mensaje}</div>
+              <button type="button" class="link-btn" data-id="${a.id}">Marcar atendida</button>`;
+            el.querySelector('button').addEventListener('click', async () => {
+              await fetch('/dashboard/notifications/' + a.id + '/read', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+              });
+              el.remove();
+            });
+            list.appendChild(el);
+          });
+        } catch (e) { console.error(e); }
+      }
+      btn.addEventListener('click', async () => {
+        dd.hidden = !dd.hidden;
+        if (!dd.hidden) await load();
+      });
+      document.addEventListener('click', (ev) => {
+        if (!dd.hidden && !document.getElementById('notifWrap').contains(ev.target)) dd.hidden = true;
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<div class="page-head"><h1 class="page-title">Entrada de inventario</h1></div>
+<div class="card glass narrow-form">
+  <% const err = errors || {}; %>
+  <form method="post" action="/movements/entry" class="stack" id="entryForm" autocomplete="off">
+    <label>Producto
+      <select name="producto_id" required>
+        <option value="">Seleccione...</option>
+        <% productos.forEach(p => { %>
+          <option value="<%= p.id %>" <%= String(form.producto_id||'')===String(p.id)?'selected':'' %>><%= p.codigo %> — <%= p.nombre %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Proveedor (obligatorio)
+      <input type="text" id="provSearch" placeholder="Buscar proveedor..." class="input" />
+      <select name="proveedor_id" id="proveedor_id" required></select>
+    </label>
+    <label>Tipo entrada
+      <select name="tipo_movimiento_id" required>
+        <% tipos.forEach(t => { %>
+          <option value="<%= t.id %>" <%= String(form.tipo_movimiento_id||'')===String(t.id)?'selected':'' %>><%= t.nombre %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label>Número de lote <input name="numero_lote" required value="<%= form.numero_lote||'' %>" /></label>
+    <div class="row gap">
+      <label class="flex1">Cantidad <input name="cantidad" type="number" min="1" required value="<%= form.cantidad||'' %>" /></label>
+      <label class="flex1">Fecha mov. <input name="fecha" type="date" value="<%= form.fecha||'' %>" /></label>
+    </div>
+    <div class="row gap">
+      <label class="flex1">Fecha ingreso lote <input name="fecha_ingreso" type="date" value="<%= form.fecha_ingreso||'' %>" /></label>
+      <label class="flex1">Vencimiento <input name="fecha_vencimiento" type="date" value="<%= form.fecha_vencimiento||'' %>" /></label>
+    </div>
+    <label>Observaciones <textarea name="observaciones"><%= form.observaciones||'' %></textarea></label>
+    <% if (err.general) { %><div class="alert alert-danger"><%= err.general.msg %></div><% } %>
+    <button class="btn btn-primary" type="submit">Registrar entrada</button>
+  </form>
+</div>
+<script>
+  (function () {
+    const sel = document.getElementById('proveedor_id');
+    const q = document.getElementById('provSearch');
+    async function load(term) {
+      const r = await fetch('/suppliers/api/search?q=' + encodeURIComponent(term || 'a'));
+      const rows = await r.json();
+      sel.innerHTML = '<option value="">Seleccione...</option>';
+      rows.forEach(p => {
+        const o = document.createElement('option');
+        o.value = p.id;
+        o.textContent = p.nombre + (p.ruc_nit ? ' — ' + p.ruc_nit : '');
+        sel.appendChild(o);
+      });
+    }
+    let t;
+    q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => load(q.value), 250); });
+    load('');
+  })();
+</script>

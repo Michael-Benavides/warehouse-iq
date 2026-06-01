@@ -1,0 +1,34 @@
+<div class="page-head"><h1 class="page-title">Auditoría</h1></div>
+<div class="card glass filters">
+  <h3>Filtros</h3>
+  <form method="get" class="stack">
+    <div class="form-grid">
+      <label>Entidad <input name="entidad" placeholder="Ej. productos, usuarios..." value="<%= filters.entidad||'' %>" /></label>
+      <label>Desde <input type="datetime-local" name="desde" value="<%= filters.desde||'' %>" /></label>
+      <label>Hasta <input type="datetime-local" name="hasta" value="<%= filters.hasta||'' %>" /></label>
+    </div>
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+  </form>
+</div>
+<div class="card glass table-card">
+  <table class="data-table compact">
+    <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>IP</th></tr></thead>
+    <tbody>
+      <% rows.forEach(a => { %>
+        <tr>
+          <td><%= a.created_at %></td>
+          <td><%= a.usuario_nombre||'—' %></td>
+          <td><%= a.accion %></td>
+          <td><%= a.entidad %> <%= a.entidad_id||'' %></td>
+          <td><%= a.ip||'—' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <div class="pager">
+    <% const pages = Math.max(1, Math.ceil(total/limit)); %>
+    <span>Página <%= page %> / <%= pages %></span>
+    <% if (page>1) { %><a class="btn btn-secondary" href="?<%= new URLSearchParams({...filters, page: page-1, limit}).toString() %>">Ant</a><% } %>
+    <% if (page<pages) { %><a class="btn btn-secondary" href="?<%= new URLSearchParams({...filters, page: page+1, limit}).toString() %>">Sig</a><% } %>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<div class="page-head row">
+  <div><h1 class="page-title">Reporte de clientes</h1></div>
+  <div class="row gap">
+    <a class="btn btn-secondary" href="/loyalty/report.pdf?<%= qs(filters) %>"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+    <a class="btn btn-secondary" href="/loyalty/report.xlsx?<%= qs(filters) %>"><i class="fa-solid fa-file-excel"></i> Excel</a>
+  </div>
+</div>
+
+<%- include('../partials/report-share', {
+  reportBasePath: '/loyalty/report',
+  emailAction: '/reports/clients/email',
+  returnPath: '/loyalty/report',
+  filters: filters,
+  reportTitle: 'Reporte de clientes / fidelización',
+  mailStatus: typeof mailStatus !== 'undefined' ? mailStatus : null,
+  mailDetail: typeof mailDetail !== 'undefined' ? mailDetail : null
+}) %>
+
+<div class="card glass filters">
+  <h3>Filtros</h3>
+  <form method="get" class="stack">
+    <div class="form-grid">
+      <label>Buscar <input name="q" value="<%= filters.q||'' %>" placeholder="Nombre o ID..." /></label>
+      <label>Nivel
+        <select name="nivel">
+          <option value="">Todos</option>
+          <% ['Bronce','Plata','Oro','Platino'].forEach(n => { %>
+            <option value="<%= n %>" <%= filters.nivel===n?'selected':'' %>><%= n %></option>
+          <% }) %>
+        </select>
+      </label>
+    </div>
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+  </form>
+</div>
+<div class="card glass table-card">
+  <table class="data-table">
+    <thead><tr><th>Nombre</th><th>ID</th><th>Nivel</th><th>Puntos</th><th>Email</th></tr></thead>
+    <tbody>
+      <% rows.forEach(c => { %>
+        <tr>
+          <td><%= c.nombre %></td>
+          <td><%= c.identificacion||'—' %></td>
+          <td><%= c.nivel_fidelidad %></td>
+          <td><%= c.puntos_fidelizacion %></td>
+          <td><%= c.email||'—' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script src="/js/report-share.js"></script>

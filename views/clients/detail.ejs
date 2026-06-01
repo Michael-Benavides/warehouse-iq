@@ -1,0 +1,36 @@
+<div class="page-head row">
+  <div><h1 class="page-title"><%= c.nombre %></h1><p class="muted">Cliente · <%= c.puntos_fidelizacion %> pts · <%= c.nivel_fidelidad %></p></div>
+  <a class="btn btn-secondary" href="/clients">Volver</a>
+</div>
+<div class="grid two">
+  <div class="card glass narrow-form">
+    <h3>Editar</h3>
+    <form method="post" action="/clients/<%= c.id %>" class="stack">
+      <input type="hidden" name="_method" value="PUT" />
+      <label>Nombre <input name="nombre" required value="<%= c.nombre %>" /></label>
+      <label>Identificación <input name="identificacion" value="<%= c.identificacion||'' %>" /></label>
+      <label>Email <input name="email" type="email" value="<%= c.email||'' %>" /></label>
+      <label>Tel <input name="telefono" value="<%= c.telefono||'' %>" /></label>
+      <label>Dirección <textarea name="direccion"><%= c.direccion||'' %></textarea></label>
+      <label>Nivel fidelidad
+        <select name="nivel_fidelidad">
+          <% ['Bronce','Plata','Oro','Platino'].forEach(n => { %>
+            <option value="<%= n %>" <%= c.nivel_fidelidad===n?'selected':'' %>><%= n %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" name="activo" value="true" <%= c.activo?'checked':'' %>/> Activo</label>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+    </form>
+  </div>
+  <div class="card glass">
+    <h3>Historial de salidas</h3>
+    <table class="data-table compact">
+      <tbody>
+        <% historial.forEach(h => { %>
+          <tr><td><%= h.fecha %></td><td><%= h.producto_codigo %></td><td><%= h.cantidad %></td><td><%= h.tipo_nombre %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

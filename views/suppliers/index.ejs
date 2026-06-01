@@ -1,0 +1,40 @@
+<div class="page-head row">
+  <div><h1 class="page-title">Proveedores</h1></div>
+</div>
+<div class="card glass narrow-form">
+  <h3>Nuevo proveedor</h3>
+  <form method="post" action="/suppliers" class="stack">
+    <div class="form-grid">
+      <label>Nombre <input name="nombre" required placeholder="Nombre del proveedor" /></label>
+      <label>RUC / NIT <input name="ruc_nit" placeholder="Opcional" /></label>
+      <label>Teléfono <input name="telefono" placeholder="Opcional" /></label>
+      <label>Email <input name="email" type="email" placeholder="Opcional" /></label>
+    </div>
+    <label>Dirección <input name="direccion" placeholder="Opcional" /></label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Guardar proveedor</button>
+    </div>
+  </form>
+</div>
+<div class="card glass table-card">
+  <table class="data-table">
+    <thead><tr><th>Nombre</th><th>RUC</th><th>Email</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      <% rows.forEach(s => { %>
+        <tr>
+          <td><%= s.nombre %></td>
+          <td><%= s.ruc_nit||'—' %></td>
+          <td><%= s.email||'—' %></td>
+          <td><span class="badge <%= s.activo?'ok':'danger' %>"><%= s.activo?'Activo':'Inactivo' %></span></td>
+          <td><a class="btn btn-secondary btn-sm" href="/suppliers/<%= s.id %>">Ver / editar</a></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <div class="pager">
+    <% const pages = Math.max(1, Math.ceil(total/limit)); %>
+    <span>Página <%= page %> / <%= pages %></span>
+    <% if (page>1) { %><a class="btn btn-secondary" href="?page=<%= page-1 %>">Ant</a><% } %>
+    <% if (page<pages) { %><a class="btn btn-secondary" href="?page=<%= page+1 %>">Sig</a><% } %>
+  </div>
+</div>

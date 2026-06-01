@@ -1,0 +1,45 @@
+<div class="page-head"><h1 class="page-title">Asistente IA (pantalla completa)</h1></div>
+<div class="card glass">
+  <p class="muted">También puedes usar el botón flotante en cualquier página. Este módulo usa Claude con contexto de inventario en tiempo real.</p>
+  <div id="chatPageMessages" class="ai-messages-page"></div>
+  <form id="chatPageForm" class="stack">
+    <label>Mensaje
+      <input type="text" name="message" placeholder="Ej: ¿Qué productos tienen stock bajo?" />
+    </label>
+    <button class="btn btn-primary" type="submit">Enviar</button>
+  </form>
+</div>
+<script>
+  (function () {
+    const box = document.getElementById('chatPageMessages');
+    const form = document.getElementById('chatPageForm');
+    function esc(s){ return String(s || '').replace(/</g,'&lt;'); }
+    function addUser(msg){
+      const d = document.createElement('div');
+      d.className = 'bubble user';
+      d.textContent = msg;
+      box.appendChild(d);
+    }
+    function addBot(text){
+      const d = document.createElement('div');
+      d.className = 'bubble bot';
+      box.appendChild(d);
+      if (window.WarehouseIQAi && typeof window.WarehouseIQAi.renderReplyInto === 'function') {
+        window.WarehouseIQAi.renderReplyInto(d, text);
+      } else {
+        d.innerHTML = esc(text);
+      }
+    }
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = form.message.value.trim();
+      if (!msg) return;
+      addUser(msg);
+      form.message.value = '';
+      const r = await fetch('/chatbot/message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg }) });
+      const j = await r.json();
+      addBot(j.reply || j.error || 'Error');
+      box.scrollTop = box.scrollHeight;
+    });
+  })();
+</script>
