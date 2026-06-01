@@ -1,0 +1,19 @@
+# Estadísticas de lenguajes en GitLab (Linguist)
+# https://docs.gitlab.com/ee/user/project/repository/files/git_attributes.html
+
+# Dependencias generadas (no son código propio del proyecto)
+package-lock.json linguist-generated=true
+
+# SQL del esquema
+database/*.sql linguist-language=SQL
+
+# Plantillas del servidor Node (EJS)
+views/** linguist-language=HTML
+
+# Backend Python / Django — debe contarse como Python
+django/** linguist-language=Python
+django/** linguist-detectable=true
+
+# CSS e imágenes: no inflar JavaScript
+public/css/** linguist-documentation=false
+*.css linguist-language=CSS

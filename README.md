@@ -2,6 +2,17 @@
 
 WarehouseIQ es una aplicación web monolítica para gestionar inventario de bodega con control de stock, movimientos (entrada/salida/traslados), alertas, reportes (PDF/Excel), auditoría, usuarios con roles y un asistente de IA para consultas en lenguaje natural.
 
+## Tecnologías (doble stack)
+
+| Capa | Lenguaje / framework | Ubicación | Puerto |
+|------|----------------------|-----------|--------|
+| **Backend principal** | **JavaScript** — Node.js + Express | Raíz del repo (`app.js`, `controllers/`, `models/`) | 3000 |
+| **Backend alternativo** | **Python** — Django | Carpeta `django/` | 8000 |
+| Base de datos | PostgreSQL | `database/init.sql` | 5432 |
+| Frontend | Plantillas EJS + CSS (Node) / Django Templates (Python) | `views/`, `django/templates/` | — |
+
+Ambas versiones comparten la **misma base de datos** `warehouse_iq`. Ver `django/README.md` para ejecutar la versión Python.
+
 ## Características principales
 
 - Autenticación segura (JWT en cookie HttpOnly) y contraseñas cifradas con bcrypt.
@@ -15,13 +26,14 @@ WarehouseIQ es una aplicación web monolítica para gestionar inventario de bode
 - Fidelización: puntos por ventas y canje con validación.
 - Reportes: inventario, movimientos y clientes + exportación PDF/Excel, **envío por correo** y **compartir** (WhatsApp, enlace, Web Share).
 - Auditoría automática de acciones HTTP (middleware).
-- Chatbot IA (Anthropic) solo para consultas (sin crear/editar/eliminar datos).
+- Chatbot IA (Groq) solo para consultas (sin crear/editar/eliminar datos).
 
 ## Requisitos previos
 
 - Node.js v18+ (recomendado v20 LTS)
+- Python 3.11+ (para la versión Django en `django/`)
 - PostgreSQL 14+
-- npm
+- npm y pip
 
 ## Instalación (paso a paso)
 
