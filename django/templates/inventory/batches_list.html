@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card glass" style="margin-bottom:16px">
+  <form method="get">
+    <label>Lotes que vencen en (días):
+      <input type="number" name="dias" value="{{ dias }}" min="1" max="365" />
+    </label>
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+  </form>
+</div>
+<div class="grid charts">
+  <div class="card glass">
+    <h3>Próximos a vencer</h3>
+    <table class="table">
+      <thead><tr><th>Lote</th><th>Producto</th><th>Cant.</th><th>Vence</th></tr></thead>
+      <tbody>
+        {% for l in proximos %}
+        <tr>
+          <td>{{ l.numero_lote }}</td>
+          <td>{{ l.producto.nombre }}</td>
+          <td>{{ l.cantidad }}</td>
+          <td>{{ l.fecha_vencimiento }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="muted">Ninguno en el rango</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card glass">
+    <h3>Resumen por producto</h3>
+    <table class="table">
+      <thead><tr><th>Producto</th><th>Lotes</th><th>Unidades en lotes</th></tr></thead>
+      <tbody>
+        {% for item in resumen %}
+        <tr>
+          <td>{{ item.producto.nombre }}</td>
+          <td>{{ item.lotes|length }}</td>
+          <td>{{ item.total_lote }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="muted">Sin lotes activos</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

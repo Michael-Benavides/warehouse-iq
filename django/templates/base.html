@@ -18,12 +18,20 @@
         <img src="{% static 'img/logo.svg' %}" alt="logo" class="sidebar-logo" />
         <div>
           <div class="brand-title">{{ system_name }}</div>
-          <div class="brand-sub">Django</div>
+          <div class="brand-sub">Python · Django</div>
         </div>
       </div>
       <nav class="sidebar-nav">
         <a href="{% url 'dashboard' %}" class="nav-link"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a>
         <a href="{% url 'products' %}" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i><span>Productos</span></a>
+        <a href="{% url 'movements' %}" class="nav-link"><i class="fa-solid fa-right-left"></i><span>Movimientos</span></a>
+        <a href="{% url 'batches' %}" class="nav-link"><i class="fa-solid fa-layer-group"></i><span>Lotes</span></a>
+        <a href="{% url 'suppliers' %}" class="nav-link"><i class="fa-solid fa-truck-field"></i><span>Proveedores</span></a>
+        <a href="{% url 'clients' %}" class="nav-link"><i class="fa-solid fa-user-group"></i><span>Clientes</span></a>
+        <a href="{% url 'locations' %}" class="nav-link"><i class="fa-solid fa-location-dot"></i><span>Ubicaciones</span></a>
+        <a href="{% url 'alerts' %}" class="nav-link"><i class="fa-solid fa-bell"></i><span>Alertas</span></a>
+        <a href="{% url 'loyalty' %}" class="nav-link"><i class="fa-solid fa-gift"></i><span>Fidelización</span></a>
+        <a href="{% url 'reports' %}" class="nav-link"><i class="fa-solid fa-file-lines"></i><span>Reportes</span></a>
         <a href="{% url 'chatbot' %}" class="nav-link"><i class="fa-solid fa-robot"></i><span>Asistente IA</span></a>
       </nav>
       <div class="sidebar-footer">

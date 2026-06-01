@@ -14,6 +14,7 @@
         <th>Stock</th>
         <th>Mínimo</th>
         <th>Ubicación</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -25,6 +26,7 @@
         <td>{{ p.stock_actual }}</td>
         <td>{{ p.stock_minimo }}</td>
         <td>{% if p.ubicacion %}{{ p.ubicacion.nombre }}{% else %}—{% endif %}</td>
+        <td><a href="{% url 'product_detail' p.id %}">Ver</a></td>
       </tr>
       {% empty %}
       <tr><td colspan="6" class="muted">No hay productos</td></tr>

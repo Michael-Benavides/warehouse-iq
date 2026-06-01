@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid charts">
+  <div class="card glass">
+    <h3>Clientes — puntos</h3>
+    <table class="table">
+      <thead><tr><th>Cliente</th><th>Nivel</th><th>Puntos</th></tr></thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr><td>{{ c.nombre }}</td><td>{{ c.nivel_fidelidad }}</td><td>{{ c.puntos_fidelizacion }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3" class="muted">Sin clientes</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card glass">
+    <h3>Reglas activas</h3>
+    <ul>
+      {% for r in reglas %}
+      <li>{{ r.nombre }} — {{ r.puntos_por_unidad }} pt/u ({{ r.nivel_minimo }} a {{ r.nivel_maximo }})</li>
+      {% empty %}
+      <li class="muted">Sin reglas</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

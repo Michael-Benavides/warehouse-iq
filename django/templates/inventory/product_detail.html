@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card glass">
+  <h2>{{ producto.nombre }}</h2>
+  <p class="muted">{{ producto.codigo }} · {{ producto.categoria.nombre }}</p>
+  <div class="grid metrics" style="margin:16px 0">
+    <div class="metric-card glass"><div class="metric-label">Stock</div><div class="metric-value">{{ producto.stock_actual }}</div></div>
+    <div class="metric-card glass"><div class="metric-label">Mínimo</div><div class="metric-value">{{ producto.stock_minimo }}</div></div>
+    <div class="metric-card glass"><div class="metric-label">Compra</div><div class="metric-value">{{ producto.precio_compra }}</div></div>
+    <div class="metric-card glass"><div class="metric-label">Venta</div><div class="metric-value">{{ producto.precio_venta }}</div></div>
+  </div>
+</div>
+<div class="grid charts" style="margin-top:16px">
+  <div class="card glass">
+    <h3>Lotes activos</h3>
+    <table class="table">
+      <thead><tr><th>Lote</th><th>Cant.</th><th>Ingreso</th><th>Vence</th></tr></thead>
+      <tbody>
+        {% for l in lotes %}
+        <tr><td>{{ l.numero_lote }}</td><td>{{ l.cantidad }}</td><td>{{ l.fecha_ingreso }}</td><td>{{ l.fecha_vencimiento|default:"—" }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="muted">Sin lotes</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card glass">
+    <h3>Últimos movimientos</h3>
+    <table class="table">
+      <thead><tr><th>Fecha</th><th>Tipo</th><th>Cant.</th></tr></thead>
+      <tbody>
+        {% for m in movimientos %}
+        <tr><td>{{ m.fecha }}</td><td>{{ m.tipo_movimiento.nombre }}</td><td>{{ m.cantidad }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="muted">Sin movimientos</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="grid metrics">
+  <div class="metric-card glass">
+    <div class="metric-label">Productos con stock bajo</div>
+    <div class="metric-value">{{ low_stock }}</div>
+  </div>
+</div>
+<div class="card glass" style="margin-top:20px">
+  <h3>Exportar CSV (Python/Django)</h3>
+  <div class="share-actions" style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+    <a class="btn btn-primary" href="{% url 'report_inventory_csv' %}"><i class="fa-solid fa-download"></i> Inventario</a>
+    <a class="btn btn-primary" href="{% url 'report_movements_csv' %}?days=30"><i class="fa-solid fa-download"></i> Movimientos (30 días)</a>
+    <a class="btn btn-primary" href="{% url 'report_loyalty_csv' %}"><i class="fa-solid fa-download"></i> Fidelización</a>
+  </div>
+  <p class="muted" style="margin-top:16px">Los reportes PDF/Excel completos siguen disponibles en la versión Node (puerto 3000).</p>
+</div>
+{% endblock %}

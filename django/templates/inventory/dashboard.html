@@ -56,5 +56,23 @@
       </tbody>
     </table>
   </div>
+  {% if stats_tipo %}
+  <div class="card glass">
+    <h3>Movimientos por tipo</h3>
+    <table class="table">
+      <thead><tr><th>Tipo</th><th>Flujo</th><th>Operaciones</th><th>Unidades</th></tr></thead>
+      <tbody>
+        {% for s in stats_tipo %}
+        <tr>
+          <td>{{ s.tipo_movimiento__nombre }}</td>
+          <td>{{ s.tipo_movimiento__tipo }}</td>
+          <td>{{ s.total }}</td>
+          <td>{{ s.unidades|default:0 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}
