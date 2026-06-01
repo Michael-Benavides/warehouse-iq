@@ -6,3 +6,11 @@ public/uploads/avatars/*
 !public/uploads/avatars/.gitkeep
 storage/mail-outbox/*
 !storage/mail-outbox/.gitkeep
+
+# Django (rama django)
+django/venv/
+django/.env
+django/**/__pycache__/
+django/**/*.pyc
+django/db.sqlite3
+django/staticfiles/
