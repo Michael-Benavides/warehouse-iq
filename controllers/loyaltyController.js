@@ -1,39 +1,71 @@
 const loyaltyModel = require('../models/loyaltyModel');
 const clientModel = require('../models/clientModel');
+const configModel = require('../models/configModel');
 const { validationResult } = require('express-validator');
 const pool = require('../config/database');
+const { syncClienteNivel } = require('../utils/loyalty');
+const { recordAudit } = require('../utils/audit');
 
 async function index(req, res) {
-  const rules = await loyaltyModel.rules();
-  const { rows: clientes } = await clientModel.list({ page: 1, limit: 50 });
-  res.render('loyalty/index', { title: 'Fidelización', rules, clientes, errors: {}, form: {} });
+  const [stats, topClientes, canjesRecientes, rules, cfg] = await Promise.all([
+    loyaltyModel.dashboardStats(),
+    loyaltyModel.topClientes(8),
+    loyaltyModel.recentCanjes(8),
+    loyaltyModel.rules(),
+    configModel.get('loyalty_points_per_sale_unit'),
+  ]);
+  const puntosPorUnidad = Number(cfg?.valor || 1);
+  const { rows: clientesCanje } = await clientModel.list({
+    page: 1,
+    limit: 100,
+    activo: 'true',
+  });
+  res.render('loyalty/index', {
+    title: 'Beneficios de clientes',
+    stats,
+    topClientes,
+    canjesRecientes,
+    rules,
+    puntosPorUnidad,
+    clientes: clientesCanje,
+    errors: {},
+    form: {},
+    ok: req.query.ok === '1',
+  });
 }
 
 async function redeemPost(req, res) {
   const errors = validationResult(req);
+  const stats = await loyaltyModel.dashboardStats();
+  const topClientes = await loyaltyModel.topClientes(8);
+  const canjesRecientes = await loyaltyModel.recentCanjes(8);
   const rules = await loyaltyModel.rules();
-  const { rows: clientes } = await clientModel.list({ page: 1, limit: 50 });
-  if (!errors.isEmpty()) {
-    return res.status(422).render('loyalty/index', {
-      title: 'Fidelización',
+  const cfg = await configModel.get('loyalty_points_per_sale_unit');
+  const puntosPorUnidad = Number(cfg?.valor || 1);
+  const { rows: clientesCanje } = await clientModel.list({ page: 1, limit: 100, activo: 'true' });
+
+  const renderErr = (extra) =>
+    res.status(422).render('loyalty/index', {
+      title: 'Beneficios de clientes',
+      stats,
+      topClientes,
+      canjesRecientes,
       rules,
-      clientes,
-      errors: errors.mapped(),
+      puntosPorUnidad,
+      clientes: clientesCanje,
+      errors: extra,
       form: req.body,
     });
-  }
+
+  if (!errors.isEmpty()) return renderErr(errors.mapped());
+
   const clienteId = Number(req.body.cliente_id);
   const puntos = Number(req.body.puntos_canjeados);
   const c = await clientModel.findById(clienteId);
   if (!c || puntos <= 0 || c.puntos_fidelizacion < puntos) {
-    return res.status(422).render('loyalty/index', {
-      title: 'Fidelización',
-      rules,
-      clientes,
-      errors: { general: { msg: 'Puntos insuficientes' } },
-      form: req.body,
-    });
+    return renderErr({ general: { msg: 'Puntos insuficientes o cliente inválido' } });
   }
+
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -52,8 +84,17 @@ async function redeemPost(req, res) {
   } finally {
     client.release();
   }
-  await require('../utils/loyalty').syncClienteNivel(clienteId);
-  res.redirect('/loyalty');
+
+  await syncClienteNivel(clienteId);
+  await recordAudit(req, {
+    accion: 'Canje de puntos',
+    entidad: 'canjes',
+    entidad_id: clienteId,
+    resumen: `${c.nombre}: −${puntos} pts — ${req.body.recompensa}`,
+    datos_nuevos: { cliente: c.nombre, puntos, recompensa: req.body.recompensa },
+  });
+
+  res.redirect('/loyalty?ok=1');
 }
 
 async function report(req, res) {
@@ -64,7 +105,7 @@ async function report(req, res) {
     nivel: req.query.nivel,
   });
   res.render('loyalty/report', {
-    title: 'Reporte de clientes',
+    title: 'Clientes y puntos',
     rows,
     filters: req.query,
     mailStatus: req.query.mail || null,

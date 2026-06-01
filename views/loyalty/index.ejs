@@ -1,32 +1,88 @@
 <div class="page-head row">
-  <div><h1 class="page-title">Fidelización</h1></div>
-  <a class="btn btn-secondary" href="/loyalty/report">Reporte clientes</a>
+  <div>
+    <h1 class="page-title">Beneficios de clientes</h1>
+    <p class="muted">Los clientes ganan <strong><%= puntosPorUnidad %></strong> punto(s) por cada unidad en ventas. Aquí ves quién acumula más y quién canjeó.</p>
+  </div>
+  <a class="btn btn-secondary" href="/loyalty/report"><i class="fa-solid fa-file-lines"></i> Exportar listado</a>
 </div>
-<div class="card glass">
-  <h3>Reglas activas</h3>
-  <ul class="muted">
-    <% rules.forEach(r => { %>
-      <li><%= r.nombre %>: <%= r.puntos_por_unidad %> pts/unidad · niveles <%= r.nivel_minimo %>–<%= r.nivel_maximo %></li>
-    <% }) %>
-  </ul>
+
+<% if (ok) { %><div class="alert alert-success">Canje registrado correctamente.</div><% } %>
+
+<div class="grid metrics metrics-wide">
+  <div class="metric-card glass">
+    <div class="metric-label">Puntos en circulación</div>
+    <div class="metric-value"><%= stats.puntos_en_circulacion %></div>
+  </div>
+  <div class="metric-card glass">
+    <div class="metric-label">Clientes activos</div>
+    <div class="metric-value"><%= stats.clientes_activos %></div>
+  </div>
+  <div class="metric-card glass">
+    <div class="metric-label">Ventas con cliente (mes)</div>
+    <div class="metric-value"><%= stats.clientes_con_compra_mes %> <span class="tiny muted">/ <%= stats.unidades_vendidas_mes %> uds</span></div>
+  </div>
+  <div class="metric-card glass">
+    <div class="metric-label">Canjes este mes</div>
+    <div class="metric-value"><%= stats.canjes_mes %> <span class="tiny muted">(<%= stats.puntos_canjeados_mes %> pts)</span></div>
+  </div>
 </div>
-<div class="card glass narrow-form">
-  <h3>Canjear puntos</h3>
+
+<div class="grid charts" style="margin-top:16px">
+  <div class="card glass">
+    <h3>Top clientes por puntos</h3>
+    <table class="data-table compact">
+      <thead><tr><th>Cliente</th><th>Nivel</th><th>Puntos</th><th></th></tr></thead>
+      <tbody>
+        <% topClientes.forEach(c => { %>
+          <tr>
+            <td><%= c.nombre %></td>
+            <td><%= c.nivel_fidelidad %></td>
+            <td><strong><%= c.puntos_fidelizacion %></strong></td>
+            <td><a href="/clients/<%= c.id %>">Ver ficha</a></td>
+          </tr>
+        <% }) %>
+        <% if (!topClientes.length) { %><tr><td colspan="4" class="muted">Sin clientes</td></tr><% } %>
+      </tbody>
+    </table>
+    <p class="tiny muted" style="margin-top:10px">
+      Niveles: Bronce (<%= stats.nivel_bronce %>) · Plata (<%= stats.nivel_plata %>) · Oro (<%= stats.nivel_oro %>) · Platino (<%= stats.nivel_platino %>)
+    </p>
+  </div>
+
+  <div class="card glass">
+    <h3>Últimos canjes</h3>
+    <table class="data-table compact">
+      <thead><tr><th>Fecha</th><th>Cliente</th><th>Puntos</th><th>Recompensa</th></tr></thead>
+      <tbody>
+        <% canjesRecientes.forEach(cj => { %>
+          <tr>
+            <td><%= new Date(cj.fecha).toLocaleDateString('es-EC') %></td>
+            <td><%= cj.cliente_nombre %></td>
+            <td>−<%= cj.puntos_canjeados %></td>
+            <td><%= cj.recompensa %></td>
+          </tr>
+        <% }) %>
+        <% if (!canjesRecientes.length) { %><tr><td colspan="4" class="muted">Aún no hay canjes registrados</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card glass narrow-form" style="margin-top:16px">
+  <h3>Registrar canje de puntos</h3>
+  <p class="muted">Usa esto cuando el cliente reclama un descuento o premio acordado.</p>
   <% const err = errors || {}; %>
   <form method="post" action="/loyalty/redeem" class="stack">
     <label>Cliente
       <select name="cliente_id" required>
-        <% if (!clientes.length) { %>
-          <option value="" disabled selected>No hay clientes registrados</option>
-        <% } %>
-        <% clientes.forEach(c => { %>
+        <% clientes.filter(c => c.puntos_fidelizacion > 0).forEach(c => { %>
           <option value="<%= c.id %>" <%= String(form.cliente_id||'')===String(c.id)?'selected':'' %>><%= c.nombre %> (<%= c.puntos_fidelizacion %> pts)</option>
         <% }) %>
       </select>
     </label>
-    <label>Puntos a canjear <input name="puntos_canjeados" type="number" min="1" required /></label>
-    <label>Recompensa <input name="recompensa" required placeholder="Descripción" /></label>
+    <label>Puntos a canjear <input name="puntos_canjeados" type="number" min="1" required value="<%= form.puntos_canjeados||'' %>" /></label>
+    <label>Recompensa entregada <input name="recompensa" required placeholder="Ej: 10% descuento en próxima compra" value="<%= form.recompensa||'' %>" /></label>
     <% if (err.general) { %><div class="alert alert-danger"><%= err.general.msg %></div><% } %>
-    <button class="btn btn-primary" type="submit" <%= clientes.length ? '' : 'disabled' %>>Registrar canje</button>
+    <button class="btn btn-primary" type="submit">Registrar canje</button>
   </form>
 </div>

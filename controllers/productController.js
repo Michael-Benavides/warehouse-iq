@@ -3,6 +3,7 @@ const productModel = require('../models/productModel');
 const locationModel = require('../models/locationModel');
 const batchModel = require('../models/batchModel');
 const { refreshStockAlerts } = require('../utils/loyalty');
+const { recordAudit } = require('../utils/audit');
 
 function stockLevel(p) {
   if (p.stock_minimo <= 0) return p.stock_actual > 0 ? 'ok' : 'bajo';
@@ -85,6 +86,13 @@ async function createPost(req, res) {
     activo: true,
   });
   await refreshStockAlerts(p.id);
+  await recordAudit(req, {
+    accion: 'Producto creado',
+    entidad: 'productos',
+    entidad_id: p.id,
+    resumen: `${p.codigo} — ${p.nombre} (stock inicial ${p.stock_actual})`,
+    datos_nuevos: { codigo: p.codigo, nombre: p.nombre, stock_actual: p.stock_actual },
+  });
   res.redirect('/products');
 }
 
@@ -136,6 +144,14 @@ async function editPost(req, res) {
     activo: req.body.activo === 'on' || req.body.activo === 'true',
   });
   await refreshStockAlerts(p.id);
+  await recordAudit(req, {
+    accion: 'Producto actualizado',
+    entidad: 'productos',
+    entidad_id: p.id,
+    resumen: `${req.body.codigo} — ${req.body.nombre}`,
+    datos_anteriores: { codigo: p.codigo, nombre: p.nombre, stock_minimo: p.stock_minimo },
+    datos_nuevos: { codigo: req.body.codigo, nombre: req.body.nombre, stock_minimo: req.body.stock_minimo },
+  });
   res.redirect('/products');
 }
 
@@ -161,6 +177,13 @@ async function destroy(req, res) {
     await pool.query(`DELETE FROM lotes WHERE producto_id = $1`, [p.id]);
     await pool.query(`DELETE FROM productos WHERE id = $1`, [p.id]);
   }
+  await recordAudit(req, {
+    accion: hasM ? 'Producto desactivado' : 'Producto eliminado',
+    entidad: 'productos',
+    entidad_id: p.id,
+    resumen: `${p.codigo} — ${p.nombre}`,
+    datos_anteriores: { codigo: p.codigo, nombre: p.nombre, activo: p.activo },
+  });
   res.redirect('/products');
 }
 

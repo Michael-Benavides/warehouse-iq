@@ -1,5 +1,6 @@
 const { validationResult } = require('express-validator');
 const configModel = require('../models/configModel');
+const { recordAudit } = require('../utils/audit');
 
 async function index(req, res) {
   const mailer = require('../config/mailer');
@@ -119,6 +120,16 @@ async function save(req, res) {
   await configModel.set('mail_service', 'gmail', 'Servicio de correo');
 
   const verify = await mailer.verifySmtp(true);
+  await recordAudit(req, {
+    accion: 'Configuración actualizada',
+    entidad: 'configuracion',
+    resumen: `Sistema: ${req.body.system_name || 'WarehouseIQ'} · correo ${mailUser ? 'configurado' : 'sin cambiar'}`,
+    datos_nuevos: {
+      system_name: req.body.system_name,
+      currency: req.body.currency,
+      mail_configured: Boolean(mailUser),
+    },
+  });
   if (!verify.ok) {
     if (verify.code === 'auth') {
       return res.redirect('/settings?mail_auth=1');

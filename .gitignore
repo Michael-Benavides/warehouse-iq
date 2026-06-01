@@ -1,5 +1,6 @@
 node_modules/
 .env
+django/.env
 cookies.txt
 /*.html
 public/uploads/avatars/*
@@ -9,7 +10,6 @@ storage/mail-outbox/*
 
 # Django (rama django)
 django/venv/
-django/.env
 django/**/__pycache__/
 django/**/*.pyc
 django/db.sqlite3

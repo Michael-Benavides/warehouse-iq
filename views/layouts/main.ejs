@@ -38,11 +38,11 @@
         <a href="/clients" class="nav-link <%= active('/clients') %>"><i class="fa-solid fa-user-group"></i><span>Clientes</span></a>
         <a href="/locations" class="nav-link <%= active('/locations') %>"><i class="fa-solid fa-location-dot"></i><span>Ubicaciones</span></a>
         <a href="/reports" class="nav-link <%= active('/reports') %>"><i class="fa-solid fa-file-lines"></i><span>Reportes</span></a>
-        <a href="/loyalty" class="nav-link <%= active('/loyalty') %>"><i class="fa-solid fa-gift"></i><span>Fidelización</span></a>
+        <a href="/loyalty" class="nav-link <%= active('/loyalty') %>"><i class="fa-solid fa-gift"></i><span>Beneficios clientes</span></a>
         <% if (isAdmin) { %>
           <a href="/users" class="nav-link <%= active('/users') %>"><i class="fa-solid fa-users-gear"></i><span>Usuarios</span></a>
           <a href="/settings" class="nav-link <%= active('/settings', true) %>"><i class="fa-solid fa-sliders"></i><span>Configuración</span></a>
-          <a href="/audit" class="nav-link <%= active('/audit') %>"><i class="fa-solid fa-clipboard-list"></i><span>Auditoría</span></a>
+          <a href="/audit" class="nav-link <%= active('/audit') %>"><i class="fa-solid fa-clipboard-list"></i><span>Historial</span></a>
         <% } %>
         <a href="/chatbot" class="nav-link <%= active('/chatbot') %>"><i class="fa-solid fa-robot"></i><span>IA</span></a>
       </nav>

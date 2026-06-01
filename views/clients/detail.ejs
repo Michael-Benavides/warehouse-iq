@@ -1,10 +1,32 @@
 <div class="page-head row">
-  <div><h1 class="page-title"><%= c.nombre %></h1><p class="muted">Cliente · <%= c.puntos_fidelizacion %> pts · <%= c.nivel_fidelidad %></p></div>
-  <a class="btn btn-secondary" href="/clients">Volver</a>
+  <div>
+    <h1 class="page-title"><%= c.nombre %></h1>
+    <p class="muted"><%= c.identificacion || 'Sin ID' %> · <%= c.puntos_fidelizacion %> pts · nivel <%= c.nivel_fidelidad %></p>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a class="btn btn-secondary" href="/loyalty">Beneficios</a>
+    <a class="btn btn-secondary" href="/clients">Volver</a>
+  </div>
 </div>
+
+<div class="grid metrics" style="margin-bottom:16px">
+  <div class="metric-card glass">
+    <div class="metric-label">Compras registradas</div>
+    <div class="metric-value"><%= ventasResumen.ventas || 0 %></div>
+  </div>
+  <div class="metric-card glass">
+    <div class="metric-label">Unidades compradas</div>
+    <div class="metric-value"><%= ventasResumen.unidades || 0 %></div>
+  </div>
+  <div class="metric-card glass">
+    <div class="metric-label">Puntos disponibles</div>
+    <div class="metric-value"><%= c.puntos_fidelizacion %></div>
+  </div>
+</div>
+
 <div class="grid two">
   <div class="card glass narrow-form">
-    <h3>Editar</h3>
+    <h3>Editar datos</h3>
     <form method="post" action="/clients/<%= c.id %>" class="stack">
       <input type="hidden" name="_method" value="PUT" />
       <label>Nombre <input name="nombre" required value="<%= c.nombre %>" /></label>
@@ -12,7 +34,7 @@
       <label>Email <input name="email" type="email" value="<%= c.email||'' %>" /></label>
       <label>Tel <input name="telefono" value="<%= c.telefono||'' %>" /></label>
       <label>Dirección <textarea name="direccion"><%= c.direccion||'' %></textarea></label>
-      <label>Nivel fidelidad
+      <label>Nivel
         <select name="nivel_fidelidad">
           <% ['Bronce','Plata','Oro','Platino'].forEach(n => { %>
             <option value="<%= n %>" <%= c.nivel_fidelidad===n?'selected':'' %>><%= n %></option>
@@ -24,13 +46,33 @@
     </form>
   </div>
   <div class="card glass">
-    <h3>Historial de salidas</h3>
+    <h3>Historial de compras (salidas)</h3>
     <table class="data-table compact">
+      <thead><tr><th>Fecha</th><th>Producto</th><th>Cant.</th><th>Tipo</th></tr></thead>
       <tbody>
         <% historial.forEach(h => { %>
           <tr><td><%= h.fecha %></td><td><%= h.producto_codigo %></td><td><%= h.cantidad %></td><td><%= h.tipo_nombre %></td></tr>
         <% }) %>
+        <% if (!historial.length) { %><tr><td colspan="4" class="muted">Sin ventas registradas aún</td></tr><% } %>
       </tbody>
     </table>
   </div>
+</div>
+
+<div class="card glass" style="margin-top:16px">
+  <h3>Canjes de puntos</h3>
+  <table class="data-table compact">
+    <thead><tr><th>Fecha</th><th>Puntos</th><th>Recompensa</th><th>Registró</th></tr></thead>
+    <tbody>
+      <% canjes.forEach(cj => { %>
+        <tr>
+          <td><%= new Date(cj.fecha).toLocaleDateString('es-EC') %></td>
+          <td>−<%= cj.puntos_canjeados %></td>
+          <td><%= cj.recompensa %></td>
+          <td><%= cj.usuario_nombre || '—' %></td>
+        </tr>
+      <% }) %>
+      <% if (!canjes.length) { %><tr><td colspan="4" class="muted">Sin canjes — los puntos se ganan al registrar ventas con este cliente</td></tr><% } %>
+    </tbody>
+  </table>
 </div>

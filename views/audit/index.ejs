@@ -1,33 +1,66 @@
-<div class="page-head"><h1 class="page-title">Auditoría</h1></div>
+<div class="page-head">
+  <h1 class="page-title">Historial de operaciones</h1>
+  <p class="muted">Solo se registran cambios importantes: movimientos de stock, productos, configuración y canjes. No se guarda cada clic ni navegación.</p>
+</div>
+
+<div class="grid metrics metrics-wide" style="margin-bottom:16px">
+  <div class="metric-card glass">
+    <div class="metric-label">Movimientos (7 días)</div>
+    <div class="metric-value"><%= summary.movimientos_7d || 0 %></div>
+  </div>
+  <div class="metric-card glass">
+    <div class="metric-label">Cambios en productos (7 días)</div>
+    <div class="metric-value"><%= summary.productos_7d || 0 %></div>
+  </div>
+  <div class="metric-card glass">
+    <div class="metric-label">Ajustes de sistema (30 días)</div>
+    <div class="metric-value"><%= summary.config_30d || 0 %></div>
+  </div>
+</div>
+
 <div class="card glass filters">
-  <h3>Filtros</h3>
+  <h3>Filtrar</h3>
   <form method="get" class="stack">
     <div class="form-grid">
-      <label>Entidad <input name="entidad" placeholder="Ej. productos, usuarios..." value="<%= filters.entidad||'' %>" /></label>
+      <label>Tipo
+        <select name="categoria">
+          <option value="">Todos</option>
+          <option value="movimientos" <%= filters.categoria==='movimientos'?'selected':'' %>>Movimientos</option>
+          <option value="inventario" <%= filters.categoria==='inventario'?'selected':'' %>>Inventario</option>
+          <option value="beneficios" <%= filters.categoria==='beneficios'?'selected':'' %>>Beneficios clientes</option>
+          <option value="sistema" <%= filters.categoria==='sistema'?'selected':'' %>>Sistema</option>
+        </select>
+      </label>
       <label>Desde <input type="datetime-local" name="desde" value="<%= filters.desde||'' %>" /></label>
       <label>Hasta <input type="datetime-local" name="hasta" value="<%= filters.hasta||'' %>" /></label>
     </div>
-    <button class="btn btn-secondary" type="submit">Filtrar</button>
+    <button class="btn btn-secondary" type="submit">Aplicar</button>
   </form>
 </div>
+
 <div class="card glass table-card">
   <table class="data-table compact">
-    <thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>IP</th></tr></thead>
+    <thead>
+      <tr><th>Fecha</th><th>Usuario</th><th>Tipo</th><th>Operación</th><th>Detalle</th></tr>
+    </thead>
     <tbody>
       <% rows.forEach(a => { %>
         <tr>
-          <td><%= a.created_at %></td>
-          <td><%= a.usuario_nombre||'—' %></td>
+          <td><%= new Date(a.created_at).toLocaleString('es-EC') %></td>
+          <td><%= a.usuario_nombre || '—' %></td>
+          <td><span class="badge"><%= a.categoria_label %></span></td>
           <td><%= a.accion %></td>
-          <td><%= a.entidad %> <%= a.entidad_id||'' %></td>
-          <td><%= a.ip||'—' %></td>
+          <td><%= a.resumen_texto %></td>
         </tr>
       <% }) %>
+      <% if (!rows.length) { %>
+        <tr><td colspan="5" class="muted">No hay registros con estos filtros.</td></tr>
+      <% } %>
     </tbody>
   </table>
   <div class="pager">
     <% const pages = Math.max(1, Math.ceil(total/limit)); %>
-    <span>Página <%= page %> / <%= pages %></span>
+    <span>Página <%= page %> / <%= pages %> · <%= total %> registros</span>
     <% if (page>1) { %><a class="btn btn-secondary" href="?<%= new URLSearchParams({...filters, page: page-1, limit}).toString() %>">Ant</a><% } %>
     <% if (page<pages) { %><a class="btn btn-secondary" href="?<%= new URLSearchParams({...filters, page: page+1, limit}).toString() %>">Sig</a><% } %>
   </div>

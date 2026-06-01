@@ -6,6 +6,7 @@ const batchModel = require('../models/batchModel');
 const configModel = require('../models/configModel');
 const { refreshStockAlerts, syncClienteNivel } = require('../utils/loyalty');
 const clientModel = require('../models/clientModel');
+const { recordAudit } = require('../utils/audit');
 
 async function tiposMap() {
   const rows = await movementModel.tipos();
@@ -121,6 +122,19 @@ async function entryPost(req, res) {
     client.release();
   }
   await refreshStockAlerts(productoId);
+  await recordAudit(req, {
+    accion: 'Entrada de inventario',
+    entidad: 'movimientos',
+    entidad_id: productoId,
+    resumen: `${p.codigo}: +${cantidad} uds (stock ${stockAnt} → ${stockNuevo})`,
+    datos_nuevos: {
+      producto: p.nombre,
+      codigo: p.codigo,
+      cantidad,
+      tipo: tm.nombre,
+      lote: req.body.numero_lote,
+    },
+  });
   res.redirect('/movements');
 }
 
@@ -223,16 +237,32 @@ async function exitPost(req, res) {
     client.release();
   }
 
+  let ptsGanados = 0;
   if (clienteId && tm.nombre === 'Venta') {
     const cfg = await configModel.get('loyalty_points_per_sale_unit');
-    const pts = Math.floor(cantidad * Number(cfg?.valor || 1));
-    if (pts > 0) {
-      await clientModel.adjustPoints(clienteId, pts);
+    ptsGanados = Math.floor(cantidad * Number(cfg?.valor || 1));
+    if (ptsGanados > 0) {
+      await clientModel.adjustPoints(clienteId, ptsGanados);
       await syncClienteNivel(clienteId);
     }
   }
 
   await refreshStockAlerts(productoId);
+  const cliente = clienteId ? await clientModel.findById(clienteId) : null;
+  await recordAudit(req, {
+    accion: tm.nombre === 'Venta' ? 'Venta / salida' : 'Salida de inventario',
+    entidad: 'movimientos',
+    entidad_id: productoId,
+    resumen: `${p.codigo}: −${cantidad} uds${cliente ? ` · ${cliente.nombre}` : ''}${ptsGanados ? ` (+${ptsGanados} pts)` : ''}`,
+    datos_nuevos: {
+      producto: p.nombre,
+      codigo: p.codigo,
+      cantidad,
+      tipo: tm.nombre,
+      cliente: cliente?.nombre,
+      puntos_otorgados: ptsGanados,
+    },
+  });
   res.redirect('/movements');
 }
 
@@ -297,6 +327,15 @@ async function transferPost(req, res) {
   } finally {
     client.release();
   }
+  const uOrigen = ubicaciones.find((u) => u.id === origen);
+  const uDestino = ubicaciones.find((u) => u.id === destino);
+  await recordAudit(req, {
+    accion: 'Traslado de ubicación',
+    entidad: 'movimientos',
+    entidad_id: productoId,
+    resumen: `${p.codigo}: ${uOrigen?.nombre || origen} → ${uDestino?.nombre || destino}`,
+    datos_nuevos: { producto: p.nombre, codigo: p.codigo, origen: uOrigen?.nombre, destino: uDestino?.nombre },
+  });
   res.redirect('/movements');
 }
 

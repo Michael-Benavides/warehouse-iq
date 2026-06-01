@@ -1,6 +1,7 @@
 const { validationResult } = require('express-validator');
 const clientModel = require('../models/clientModel');
 const movementModel = require('../models/movementModel');
+const loyaltyModel = require('../models/loyaltyModel');
 
 async function index(req, res) {
   const page = Number(req.query.page || 1);
@@ -51,8 +52,18 @@ async function updatePost(req, res) {
 async function detail(req, res) {
   const c = await clientModel.findById(req.params.id);
   if (!c) return res.status(404).send('No encontrado');
-  const historial = await movementModel.salidasByCliente(c.id);
-  res.render('clients/detail', { title: c.nombre, c, historial });
+  const [historial, canjes, ventasResumen] = await Promise.all([
+    movementModel.salidasByCliente(c.id),
+    loyaltyModel.canjesByCliente(c.id),
+    loyaltyModel.ventasResumenCliente(c.id),
+  ]);
+  res.render('clients/detail', {
+    title: c.nombre,
+    c,
+    historial,
+    canjes,
+    ventasResumen,
+  });
 }
 
 module.exports = { index, createPost, updatePost, detail };
